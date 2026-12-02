@@ -5,9 +5,7 @@ waypoints = np.array(['r','o','y','g','b','v'])
 def convert(c):
     return np.argwhere(waypoints==c)[0][0]
 
-
-with open("input.txt", "r") as inp:
-    line = [line.strip() for line in inp.readlines()][0]
+def travel(line):
     current = 0
     total_dist = 0
     for c in line:
@@ -16,5 +14,10 @@ with open("input.txt", "r") as inp:
         dist = 6 if dist == 0 else dist
         total_dist += dist
         current = goto
+    return total_dist
 
-print(total_dist)
+with open("input.txt", "r") as inp:
+    line = [line.strip() for line in inp.readlines()][0]
+    result = travel(line)
+
+print(result)
