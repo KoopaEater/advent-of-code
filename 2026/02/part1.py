@@ -7,15 +7,14 @@ def convert(c):
 
 
 with open("input.txt", "r") as inp:
-    lines = [line.strip() for line in inp.readlines()]
-    for line in lines:
-        current = 0
-        total_dist = 0
-        for c in line:
-            goto = convert(c)
-            dist = (goto - current) % len(waypoints)
-            dist = 6 if dist == 0 else dist
-            total_dist += dist
-            current = goto
+    line = [line.strip() for line in inp.readlines()][0]
+    current = 0
+    total_dist = 0
+    for c in line:
+        goto = convert(c)
+        dist = (goto - current) % len(waypoints)
+        dist = 6 if dist == 0 else dist
+        total_dist += dist
+        current = goto
 
 print(total_dist)
