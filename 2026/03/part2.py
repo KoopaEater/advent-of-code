@@ -10,7 +10,7 @@ with open("input.txt", "r") as inp:
                 trees += [(x, y)]
 
     for start, (x1, y1) in enumerate(trees):
-        for x2, y2 in trees:
+        for x2, y2 in trees[start:]:
             if x1 >= x2 or y1 > y2:
                 continue
             xoff = x2 - x1
@@ -21,6 +21,9 @@ with open("input.txt", "r") as inp:
             x4 = x1 - yoff
             y4 = y1 + xoff
 
+            if x3 < 0 or x4 < 0 or y3 < 0 or y4 < 0:
+                continue
+
             try:
                 c3 = forest[y3][x3]
                 c4 = forest[y4][x4]
@@ -29,6 +32,6 @@ with open("input.txt", "r") as inp:
 
             if c3 == '#' and c4 == '#':
                 squares += 1
-                # print((x1, y1), (x2, y2))
+                # print((x1, y1), (x2, y2), (x3, y3), (x4, y4))
 
 print(squares)
