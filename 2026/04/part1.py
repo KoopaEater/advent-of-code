@@ -2,6 +2,8 @@
 colors = "roygbv"
 
 def check(ins, barcode):
+    if ins == "":
+        return False
     for i, bc in enumerate(barcode):
         if bc == '?':
             continue
@@ -30,10 +32,12 @@ def find_shortest(barcode):
                 return length
     return len(barcode)
 
-with open("input.txt", "r") as inp:
-    lines = [line.strip() for line in inp.readlines()]
-    result = 0
-    for line in lines:
-        result += find_shortest(line)
+def run():
+    with open("input.txt", "r") as inp:
+        lines = [line.strip() for line in inp.readlines()]
+        result = 0
+        for line in lines:
+            result += find_shortest(line)
+        return result
 
-print(result)
+# print(run())
