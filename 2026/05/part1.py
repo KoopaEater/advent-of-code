@@ -2,14 +2,6 @@ import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-
-# commands = 0
-
-# with open("input_example.txt", "r") as inp:
-#     lines = [line.strip() for line in inp.readlines()]
-#     while len(lines) > 0:
-#         pass
-
 @dataclass(frozen=True)
 class Command(ABC):
     @abstractmethod
@@ -50,7 +42,6 @@ class Oct(Command):
 @dataclass(frozen=True)
 class Bcks(Command):
     def eval(self, num) -> int:
-        print(num)
         res = str(num)[:-1]
         if res == '':
             return 0
