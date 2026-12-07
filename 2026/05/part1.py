@@ -45,18 +45,42 @@ class Change(Command):
 @dataclass(frozen=True)
 class Oct(Command):
     def eval(self, num) -> int:
-        return int(oct(num))
+        return int(oct(num)[2:])
 
 @dataclass(frozen=True)
 class Bcks(Command):
     def eval(self, num) -> int:
-        return int(str(num)[:-1])
+        print(num)
+        res = str(num)[:-1]
+        if res == '':
+            return 0
+        else:
+            return int(res)
 
 buttons = [Mul(5), Mul(6), Push(1), Oct(), Change(0, 8), Bcks(), Push(7), Div(3), Change(1, 9)]
+buttons_example = [Push(9), Mul(9), Div(2), Change(1, 9), Oct(), Bcks()]
 
 def combinations(choices, n):
+    all = []
     if n <= 0:
         return []
+    if n == 1:
+        return [[choice] for choice in choices]
+    for choice in choices:
+        all += [[choice] + res for res in combinations(choices, n-1)]
+    return all
 
 
 def run():
+    samples = combinations(buttons, 3)
+    results = set()
+    for sample in samples:
+        res = 0
+        for button in sample:
+            res = button.eval(res)
+        results.add(res)
+    return sum(results)
+
+
+if __name__ == "__main__":
+    print(run())
