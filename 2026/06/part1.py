@@ -18,11 +18,7 @@ def bfs(poses, age, ages):
         next_poses |= edges[pose]
     return bfs(next_poses, age+1, ages)
 
-def run():
-
-    with open("input.txt", "r") as inp:
-        lines = [line.strip() for line in inp.readlines()]
-
+def make_edge_map(lines):
     for line in lines:
         parts = line.split('-')
         left = int(parts[0])
@@ -30,6 +26,13 @@ def run():
         for right in rights:
             append(left, right)
             append(right, left)
+
+def run():
+
+    with open("input.txt", "r") as inp:
+        lines = [line.strip() for line in inp.readlines()]
+
+    make_edge_map(lines)
 
     corners = sorted(edges.keys(), key=lambda k: len(edges[k]))[:4]
     ages = bfs(corners, 0, dict())
