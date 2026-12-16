@@ -41,12 +41,7 @@ class Between(Instruction):
         y = (ya + yb) // 2
         return x, y
 
-def run():
-
-    with open("input.txt", "r") as inp:
-        lines = [line.strip() for line in inp.readlines()]
-
-    # INTERPRET INSTRUCTIONS
+def parse_instructions(lines):
     for line in lines:
         parts = line.split(" is ")
         place = parts[0]
@@ -67,7 +62,12 @@ def run():
             b = ins_parts[3]
             instructions[place] = Between(a, b)
 
-    # GET POSITION OF SHOVEL
+def run():
+
+    with open("input.txt", "r") as inp:
+        lines = [line.strip() for line in inp.readlines()]
+
+    parse_instructions(lines)
     return instructions["SHOVEL"].run()
 
 
