@@ -2,9 +2,6 @@ from enum import Enum, auto
 import sys
 sys.setrecursionlimit(200_000)
 
-w = 0
-h = 0
-
 verts = []
 horzs = []
 
@@ -140,9 +137,9 @@ def count_microseconds():
                 pass
     return microseconds
 
-def run():
+def run(file):
     global w, h
-    with open("input.txt", "r") as inp:
+    with open(file, "r") as inp:
         lines = [line.strip() for line in inp.readlines()]
     w = len(lines[0])
     h = len(lines)
@@ -155,4 +152,4 @@ def run():
 
 
 if __name__ == "__main__":
-    print(run())
+    print(run("input.txt"))
