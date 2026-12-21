@@ -1,73 +1,112 @@
+from heapq import heappush, heappop
 
+def get_neighbours(pose, region):
+    x, y = pose
+    neighbours = set()
+    if region[y-1][x] != '#':
+        neighbours.add((x, y-1))
+    if region[y+1][x] != '#':
+        neighbours.add((x, y+1))
+    if region[y][x-1] != '#':
+        neighbours.add((x-1, y))
+    if region[y][x+1] != '#':
+        neighbours.add((x+1, y))
+    return neighbours
 
 def is_shelter(pose, region):
     x, y = pose
     return region[y][x] == 'S'
 
+def bfs(poses, steps, visited, region):
+    next_poses = set()
+    for pose in poses:
+        if pose in visited:
+            continue
+        if is_shelter(pose, region):
+            return steps, pose
+        visited.add(pose)
+        neighbours = get_neighbours(pose, region)
+        next_poses.update(neighbours)
+    return bfs(next_poses, steps+1, visited, region)
+
 def find_robots(region):
-    robots = set()
+    robots = []
     for y, row in enumerate(region):
         for x, c in enumerate(row):
             if c == '@':
-                robots.add((x, y))
-    return robots
+                robots.append((x, y))
+    return tuple(robots)
 
-def check_all_shelters(poses, region):
-    for i in range(len(poses[0])):
-        all_at_shelters = False
-        for robot in range(len(poses)):
-            if not is_shelter(poses[robot][i][1], region):
-                break
-        else:
-            all_at_shelters = True
-        if all_at_shelters:
-            return True
-    return False
+def find_shelters(starts, region):
+    shelters = []
+    for start in starts:
+        _, shelter = bfs([start], 0, set(), region)
+        shelters.append(shelter)
+    return tuple(shelters)
 
-def move(pose, dir, region):
+def move(pose, d, region):
     x, y = pose
-    dx, dy = dir
+    dx, dy = d
     nx, ny = x + dx, y + dy
     return pose if region[ny][nx] == '#' else (nx, ny)
 
-def move_all_directions(pose, region):
-    u_pose = move(pose, (0, -1), region)
-    d_pose = move(pose, (0, 1), region)
-    l_pose = move(pose, (-1, 0), region)
-    r_pose = move(pose, (1, 0), region)
-    return [(pose, u_pose), (pose, d_pose), (pose, l_pose), (pose, r_pose)]
+def h_max_manhattan(poses, shelters):
+    dists = []
+    for (x, y), (sx, sy) in zip(poses, shelters):
+        manhattan = abs(sx - x) + abs(sy - y)
+        dists.append(manhattan)
+    return max(dists)
 
-def get_path_poses(poses, i):
-    return [robot_poses[i] for robot_poses in poses]
+def f_max_manhattan(steps, poses, shelters):
+    return steps + h_max_manhattan(poses, shelters)
 
-def prune_no_moves(poses):
-    for i in reversed(range(len(poses[0]))):
-        all_prev = True
-        for robot in range(len(poses)):
-            prev, now = poses[robot][i]
-            if prev != now:
-                all_prev = False
-        if all_prev:
-            for robot in range(len(poses)):
-                del poses[robot][i]
+# def append_sorted(l, elem):
+#     f_elem, _, _ = elem
+#     for i, (f_l, _, _) in enumerate(l):
+#         if f_l < f_elem:
+#             l.insert(i, elem)
+#             break
+#     else:
+#         l.append(elem)
 
+dirs = [(0, -1), (0, 1), (-1, 0), (1, 0)]
+def combined_neighbours(poses, region):
+    neighbours = set()
+    for d in dirs:
+        moved_poses = []
+        for pose in poses:
+            moved_pose = move(pose, d, region)
+            moved_poses.append(moved_pose)
+        neighbours.add(tuple(moved_poses))
+    return neighbours
 
 def run_region(region):
     starts = find_robots(region)
-    steps = 0
-    poses = [[(None, pose)] for pose in starts]
-    while not check_all_shelters(poses, region):
-        print(steps)
-        new_poses = []
-        for robot_poses in poses:
-            new_robot_poses = []
-            for _, pose in robot_poses:
-                new_robot_poses += move_all_directions(pose, region)
-            new_poses.append(new_robot_poses)
-        prune_no_moves(new_poses)
-        poses = new_poses
-        steps += 1
-    return steps
+    shelters = find_shelters(starts, region)
+    queue = []
+    visited = set()
+    f = f_max_manhattan(0, starts, shelters)
+    heappush(queue, (f, 0, starts))
+
+    printed = set()
+
+    while True:
+        _, steps, poses = heappop(queue)
+        if steps % 10 == 0 and not steps in printed:
+            print(steps)
+            printed.add(steps)
+        if poses in visited:
+            continue
+        if poses == shelters:
+            return steps
+        visited.add(poses)
+        neighbours = combined_neighbours(poses, region)
+        for neighbour in neighbours:
+            if neighbour in visited:
+                continue
+            f = f_max_manhattan(steps+1, neighbour, shelters)
+            heappush(queue, (f, steps+1, neighbour))
+
 
 def run(file):
     with open(file, "r") as inp:
@@ -82,14 +121,14 @@ def run(file):
             start = i+1
 
     total = 1
-    for region in regions:
+    for i, region in enumerate(regions):
         res_region = run_region(region)
         total *= res_region
-        print(res_region)
+        print("REGION", i, ":", res_region)
 
     return total
 
 
 
 if __name__ == "__main__":
-    print(run("input_example.txt"))
+    print(run("input.txt"))
